@@ -56,6 +56,14 @@
         }, 3500);
     }
 
+    // ------------------------------------------------------------------ accidental-click guard
+    // Ask before anything that would abandon the current practice run or race.
+    // A solo run that is already finished has nothing left to lose, so it skips the prompt.
+    function confirmAbandon(message) {
+        const inProgress = mode === 'room' || (mode === 'solo' && !t.finished);
+        return !inProgress || window.confirm(message);
+    }
+
     // ------------------------------------------------------------------ typing engine
     function loadText(text) {
         Object.assign(t, {
@@ -220,7 +228,9 @@
         ui.note.textContent = '';
     }
 
-    ui.newBtn.addEventListener('click', startSolo);
+    ui.newBtn.addEventListener('click', () => {
+        if (confirmAbandon('Load a new paragraph? Your current progress will be lost.')) startSolo();
+    });
 
     // ------------------------------------------------------------------ room mode
     async function enterRoomPage(id) {
@@ -464,12 +474,20 @@
         }
     });
     ui.leaveBtn.addEventListener('click', () => {
+        if (!confirmAbandon('Leave this race? The other players can carry on without you.')) return;
         leaving = true;
         if (ws) ws.close();
         location.href = '/';
     });
 
     // ------------------------------------------------------------------ home
+    document.querySelector('.brand').addEventListener('click', (e) => {
+        if (!confirmAbandon(mode === 'room'
+            ? 'Go back to the home page? You will leave this race.'
+            : 'Go back to the home page? Your current progress will be lost.')) {
+            e.preventDefault();
+        }
+    });
     ui.soloBtn.addEventListener('click', startSolo);
     ui.raceBtn.addEventListener('click', async () => {
         ui.raceBtn.disabled = true;

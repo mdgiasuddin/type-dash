@@ -3,6 +3,7 @@ package com.typedash.ws;
 import com.typedash.room.Player;
 import com.typedash.room.RaceException;
 import com.typedash.room.RoomService;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.socket.CloseStatus;
@@ -16,6 +17,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
@@ -42,7 +44,9 @@ public class RaceWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession raw) throws Exception {
-        MultiValueMap<String, String> query = UriComponentsBuilder.fromUri(raw.getUri()).build().getQueryParams();
+        URI uri = raw.getUri();
+        assert uri != null;
+        MultiValueMap<String, String> query = UriComponentsBuilder.fromUri(uri).build().getQueryParams();
         String roomId = decode(query.getFirst("room"));
         String name = cleanName(decode(query.getFirst("name")));
 
@@ -50,6 +54,7 @@ public class RaceWebSocketHandler extends TextWebSocketHandler {
         WebSocketSession session = new ConcurrentWebSocketSessionDecorator(raw, 10_000, 64 * 1024);
         try {
             Player player = rooms.join(roomId, name, session);
+            assert roomId != null;
             raw.getAttributes().put(ROOM, roomId);
             raw.getAttributes().put(PLAYER, player.getId());
             raw.getAttributes().put(SAFE_SESSION, session);
@@ -62,7 +67,7 @@ public class RaceWebSocketHandler extends TextWebSocketHandler {
     }
 
     @Override
-    protected void handleTextMessage(WebSocketSession raw, TextMessage message) throws Exception {
+    protected void handleTextMessage(WebSocketSession raw, @NonNull TextMessage message) throws Exception {
         String roomId = (String) raw.getAttributes().get(ROOM);
         String playerId = (String) raw.getAttributes().get(PLAYER);
         WebSocketSession session = (WebSocketSession) raw.getAttributes().get(SAFE_SESSION);
@@ -70,7 +75,7 @@ public class RaceWebSocketHandler extends TextWebSocketHandler {
 
         try {
             JsonNode node = mapper.readTree(message.getPayload());
-            switch (node.path("type").asText()) {
+            switch (node.path("type").asString()) {
                 case "progress" -> rooms.progress(roomId, playerId,
                         node.path("correct").asInt(0), node.path("accuracy").asInt(100));
                 case "start" -> rooms.start(roomId, playerId);
@@ -83,7 +88,7 @@ public class RaceWebSocketHandler extends TextWebSocketHandler {
     }
 
     @Override
-    public void afterConnectionClosed(WebSocketSession raw, CloseStatus status) {
+    public void afterConnectionClosed(WebSocketSession raw, @NonNull CloseStatus status) {
         String roomId = (String) raw.getAttributes().get(ROOM);
         String playerId = (String) raw.getAttributes().get(PLAYER);
         if (roomId != null && playerId != null) rooms.leave(roomId, playerId);

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Typedash - typing speed test and friend races</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="/">Typedash</a>
+    <span id="roomTag" class="room-tag"></span>
+    <button id="leaveBtn" class="btn ghost" type="button" hidden>Leave race</button>
+</header>
+
+<main>
+    <!-- Home -->
+    <section id="home" class="hero" hidden>
+        <h1>How fast can you type?</h1>
+        <p>Type the paragraph exactly as written. The cursor only moves when you hit the right key, and your speed
+            updates as you go.</p>
+        <div class="hero-actions">
+            <button id="soloBtn" class="btn primary" type="button">Practice alone</button>
+            <button id="raceBtn" class="btn" type="button">Race friends</button>
+        </div>
+        <p class="fine">Races hold up to 5 players. You get an invite link to share.</p>
+    </section>
+
+    <!-- Name gate for invite links -->
+    <section id="gate" class="hero" hidden>
+        <h1>Join the race</h1>
+        <p id="gateMsg">Checking the room...</p>
+        <form id="gateForm" class="gate-form" hidden>
+            <label for="nameInput">Your name</label>
+            <input id="nameInput" type="text" maxlength="16" autocomplete="nickname" required>
+            <button class="btn primary" type="submit">Join race</button>
+        </form>
+        <a id="gateBack" class="btn" href="/" hidden>Back to home</a>
+    </section>
+
+    <!-- Game -->
+    <section id="game" hidden>
+        <div id="stats" class="stats">
+            <div class="speed">
+                <span id="wpm" class="speed-num">0</span>
+                <span class="speed-unit">words per minute</span>
+            </div>
+            <div class="stat"><span id="acc" class="stat-num">100%</span><span class="stat-label">Accuracy</span></div>
+            <div class="stat"><span id="time" class="stat-num">0:00</span><span class="stat-label">Time</span></div>
+            <div class="meter" role="progressbar" aria-label="Progress">
+                <div id="bar" class="meter-fill"></div>
+            </div>
+        </div>
+
+        <div id="lanes" class="lanes" hidden></div>
+
+        <div id="lobby" class="card lobby" hidden>
+            <h2>Invite friends</h2>
+            <div class="linkrow">
+                <input id="linkInput" type="text" readonly aria-label="Invite link">
+                <button id="copyBtn" class="btn" type="button">Copy link</button>
+            </div>
+            <h2 id="roomCount">Players</h2>
+            <ul id="roster" class="roster"></ul>
+            <div class="lobby-actions">
+                <button id="startBtn" class="btn primary" type="button" hidden>Start race</button>
+                <p id="lobbyNote" class="fine"></p>
+            </div>
+        </div>
+
+        <div id="stage" class="stage" hidden>
+            <div id="passage" class="passage" aria-label="Paragraph to type"></div>
+            <div id="countdown" class="countdown" hidden></div>
+            <input id="typer" class="typer" type="text" placeholder="Start typing here" disabled
+                   autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                   aria-label="Type the paragraph here">
+            <div class="stage-foot">
+                <p id="note" class="fine"></p>
+                <button id="newBtn" class="btn ghost" type="button" hidden>New paragraph</button>
+            </div>
+        </div>
+
+        <div id="results" class="card results" hidden>
+            <h2 id="resultsTitle">Results</h2>
+            <div id="resultsBody"></div>
+            <div class="lobby-actions">
+                <button id="againBtn" class="btn primary" type="button" hidden>Play again</button>
+                <p id="resultsNote" class="fine"></p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/js/app.js"></script>
+</body>
+</html>

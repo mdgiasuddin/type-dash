@@ -1,0 +1,24 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        MVN_ARGS: "-DskipTests"      # set to "" to run the tests while building
+    image: typedash:1.0.0
+    container_name: typedash
+    ports:
+      - "9096:9096"     # change the public port with APP_PORT=9090 docker compose up ...
+    environment:
+      SERVER_PORT: 9096
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75 -Dfile.encoding=UTF-8"
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:9096/" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512m

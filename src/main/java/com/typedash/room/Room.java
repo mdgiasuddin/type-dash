@@ -33,7 +33,7 @@ public class Room {
     private static final long MAX_RACE_MS = 10 * 60_000L;
     private static final double MAX_CHARS_PER_SECOND = 30; // ~360 wpm, a cheap sanity cap
 
-    private static final Comparator<Player> RANKING = Comparator.<Player>comparingInt(Room::group)
+    private static final Comparator<Player> RANKING = Comparator.comparingInt(Room::group)
             .thenComparing((a, b) -> group(a) == 0
                     ? Integer.compare(a.position, b.position)
                     : Integer.compare(b.correct, a.correct));
